@@ -2,3 +2,6 @@ Flask
 Pillow
 Werkzeug
 gunicorn
+python-dotenv
+authlib
+requests
