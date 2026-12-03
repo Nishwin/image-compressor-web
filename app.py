@@ -46,6 +46,21 @@ google = oauth.register(
     client_kwargs={"scope": "openid email profile"},
 )
 
+def _env_list(name):
+    return {v.strip().lower() for v in os.environ.get(name, "").split(",") if v.strip()}
+
+ALLOWED_EMAILS  = _env_list("ALLOWED_EMAILS")
+ALLOWED_DOMAINS = _env_list("ALLOWED_DOMAINS")
+
+def is_allowed(user_info):
+    """Only verified Google accounts on the allowlist may sign in."""
+    email = (user_info.get("email") or "").lower()
+    if not email or not user_info.get("email_verified"):
+        return False
+    if not ALLOWED_EMAILS and not ALLOWED_DOMAINS:
+        return False  # fail closed when no allowlist is configured
+    return email in ALLOWED_EMAILS or email.rsplit("@", 1)[-1] in ALLOWED_DOMAINS
+
 @app.context_processor
 def inject_user():
     return {"current_user": session.get("user")}
@@ -62,6 +77,10 @@ def login():
 def auth_callback():
     token = google.authorize_access_token()
     user_info = token.get("userinfo") or {}
+    if not is_allowed(user_info):
+        session.pop("user", None)
+        flash("This Google account is not authorised to sign in.")
+        return redirect(url_for("index"))
     session["user"] = {
         "name": user_info.get("name", "User"),
         "email": user_info.get("email", ""),

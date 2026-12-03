@@ -51,6 +51,11 @@
       margin-left:8px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
+    .credits { text-align:center; font-size:12px; color:#9ca3af; margin:0 0 24px; padding:0 16px }
+    .credits summary { cursor:pointer; list-style:none; display:inline-block; color:#9ca3af }
+    .credits summary::-webkit-details-marker { display:none }
+    .credits summary:hover { color:#6b7280; text-decoration:underline }
+    .credits p { margin:6px 0 0 }
   </style>
 </head>
 <body>
@@ -83,6 +88,7 @@
       {% endif %}
     </div>
   </nav>
+  {% with messages = get_flashed_messages() %}{% for m in messages %}<div class="flash" style="max-width:720px;margin:12px auto">{{ m }}</div>{% endfor %}{% endwith %}
 
   <div class="container">
     <h1>Image Compressor & WebP Converter</h1>
@@ -513,6 +519,13 @@
 
 })();
 </script>
+
+<footer class="credits">
+  <details>
+    <summary>Credits</summary>
+    <p>Built by Nishwin Shetty &amp; Jayesh Chandnani</p>
+  </details>
+</footer>
 
 </body>
 </html>
